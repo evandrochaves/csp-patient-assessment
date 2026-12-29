@@ -1,0 +1,2335 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=4.0, user-scalable=yes">
+<meta name="theme-color" content="#b91c1c">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="CSP Assessment">
+<link rel="manifest" href="data:application/manifest+json;base64,eyJuYW1lIjoiQ1NQIFBhdGllbnQgQXNzZXNzbWVudCIsInNob3J0X25hbWUiOiJDU1AgQXNzZXNzbWVudCIsInN0YXJ0X3VybCI6Ii4iLCJkaXNwbGF5Ijoic3RhbmRhbG9uZSIsImJhY2tncm91bmRfY29sb3IiOiIjZjhmYWZjIiwidGhlbWVfY29sb3IiOiIjYjkxYzFjIn0=">
+<title>CSP Patient Assessment Pocket Book</title>
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23dc2626'/%3E%3Cpath d='M26 14h12v12h12v12H38v12H26V38H14V26h12z' fill='white'/%3E%3C/svg%3E">
+<style>
+  :root {
+    --bg: #f8fafc;
+    --card: #ffffff;
+    --text: #0f172a;
+    --muted: #475569;
+    --border: #e2e8f0;
+    --red: #dc2626;
+    --red-bg: #fef2f2;
+    --green: #15803d;
+    --green-bg: #f0fdf4;
+    --green-border: #86efac;
+    --blue: #1d4ed8;
+    --blue-bg: #eff6ff;
+    --blue-border: #93c5fd;
+    --yellow: #a16207;
+    --yellow-bg: #fefce8;
+    --yellow-border: #fde047;
+    --orange: #c2410c;
+    --orange-bg: #fff7ed;
+    --orange-border: #fdba74;
+    --radius: 12px;
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  body {
+    margin: 0;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.4;
+    padding-bottom: 48px;
+  }
+  .header {
+    position: sticky;
+    top: 0;
+    z-index: 50;
+    background: #ffffff;
+    border-bottom: 1px solid var(--border);
+    padding: 10px 14px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.06);
+  }
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-width: 0;
+  }
+  .brand-icon {
+    width: 34px;
+    height: 34px;
+    flex-shrink: 0;
+    border-radius: 8px;
+    background: var(--red);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .brand-title {
+    font-weight: 700;
+    font-size: 15px;
+    color: var(--text);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .brand-sub {
+    font-size: 11px;
+    color: var(--muted);
+  }
+    .zoom-group {
+    display: inline-flex;
+    align-items: center;
+    gap: 3px;
+    background: #f1f5f9;
+    border-radius: 8px;
+    padding: 2px;
+  }
+  .btn-zoom {
+    font-size: 12px;
+    font-weight: 800;
+    border: none;
+    background: #fff;
+    color: var(--text);
+    padding: 4px 7px;
+    border-radius: 6px;
+    cursor: pointer;
+    line-height: 1;
+  }
+  .zoom-label {
+    font-size: 11px;
+    font-weight: 700;
+    padding: 0 4px;
+    font-variant-numeric: tabular-nums;
+    color: var(--muted);
+  }
+  .zoom-stage {
+    transform-origin: top center;
+    transition: transform 0.12s ease;
+  }
+  .load-go-banner {
+    margin-top: 8px;
+    padding: 8px 10px;
+    border-radius: 8px;
+    background: #fef2f2;
+    border: 1px solid #fca5a5;
+    color: #991b1b;
+    font-size: 12px;
+    font-weight: 700;
+  }
+  .header-actions {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-shrink: 0;
+  }
+  .progress-pill {
+    font-size: 12px;
+    font-weight: 700;
+    background: #f1f5f9;
+    padding: 5px 10px;
+    border-radius: 999px;
+    color: var(--text);
+  }
+  .btn-reset {
+    font-size: 12px;
+    font-weight: 600;
+    border: 1px solid var(--border);
+    background: #fff;
+    color: var(--text);
+    padding: 5px 10px;
+    border-radius: 8px;
+    cursor: pointer;
+  }
+  .btn-reset:active { background: #f1f5f9; }
+  .btn-export {
+    font-size: 12px;
+    font-weight: 700;
+    border: 1px solid #15803d;
+    background: #15803d;
+    color: #fff;
+    padding: 5px 10px;
+    border-radius: 8px;
+    cursor: pointer;
+  }
+  .btn-export:active { opacity: 0.9; }
+  .container {
+    max-width: 680px;
+    margin: 0 auto;
+    padding: 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+  .card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    overflow: hidden;
+  }
+  /* Arrival Stamp Banner */
+  .arrival-card {
+    border: 2px solid var(--green);
+    background: var(--green-bg);
+    padding: 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .arrival-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+  .arrival-label {
+    font-size: 12px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: var(--green);
+  }
+  .arrival-time {
+    font-size: 20px;
+    font-weight: 800;
+    font-variant-numeric: tabular-nums;
+    color: var(--text);
+  }
+  .arrival-gps {
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--muted);
+    font-variant-numeric: tabular-nums;
+  }
+  .arrival-elapsed {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--green);
+    font-variant-numeric: tabular-nums;
+  }
+  .arrival-btns {
+    display: flex;
+    gap: 8px;
+  }
+  .btn-stamp-main {
+    flex: 1;
+    background: var(--green);
+    color: #fff;
+    border: none;
+    border-radius: 10px;
+    padding: 12px 14px;
+    font-size: 15px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .btn-stamp-main:active { opacity: 0.9; }
+  .btn-secondary {
+    background: #fff;
+    color: var(--text);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 10px 12px;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  /* Collapsible Overview */
+  details.overview summary {
+    padding: 12px 14px;
+    font-weight: 700;
+    font-size: 14px;
+    cursor: pointer;
+    list-style: none;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    background: var(--red-bg);
+    color: #991b1b;
+  }
+  details.overview summary::-webkit-details-marker { display: none; }
+  .overview-body {
+    padding: 12px 14px;
+    font-size: 13px;
+    border-top: 1px solid #fecaca;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .overview-item {
+    padding-left: 10px;
+    border-left: 3px solid var(--border);
+  }
+  .stage-header {
+    padding: 10px 14px;
+    font-weight: 800;
+    font-size: 14px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+  }
+  .stage-outcome {
+    padding: 8px 14px;
+    font-size: 12px;
+    color: var(--muted);
+    background: #f8fafc;
+    border-bottom: 1px solid var(--border);
+  }
+  .stage-green .stage-header { background: var(--green-bg); color: var(--green); border-bottom: 1px solid var(--green-border); }
+  .stage-blue .stage-header { background: var(--blue-bg); color: var(--blue); border-bottom: 1px solid var(--blue-border); }
+  .stage-yellow .stage-header { background: var(--yellow-bg); color: var(--yellow); border-bottom: 1px solid var(--yellow-border); }
+  .stage-orange .stage-header { background: var(--orange-bg); color: var(--orange); border-bottom: 1px solid var(--orange-border); }
+  .sub-header {
+    padding: 8px 14px;
+    font-weight: 700;
+    font-size: 13px;
+    background: #f1f5f9;
+    color: var(--text);
+    border-top: 1px solid var(--border);
+    border-bottom: 1px solid var(--border);
+  }
+  .step-row {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    padding: 11px 14px;
+    border-bottom: 1px solid #f1f5f9;
+    cursor: pointer;
+    user-select: none;
+  }
+  .step-row:last-child { border-bottom: none; }
+  .step-row.done { background: #f8fafc; }
+  .step-row.done .step-text { color: #64748b; text-decoration: line-through; }
+  .step-check {
+    width: 24px;
+    height: 24px;
+    flex-shrink: 0;
+    margin-top: 1px;
+    border-radius: 6px;
+    border: 2px solid #94a3b8;
+    background: #fff;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 14px;
+    font-weight: 800;
+    color: #fff;
+  }
+  .step-row.done .step-check {
+    background: #16a34a;
+    border-color: #16a34a;
+  }
+  .step-content {
+    flex: 1;
+    min-width: 0;
+  }
+  .step-num {
+    font-weight: 800;
+    font-size: 12px;
+    color: var(--muted);
+    margin-right: 6px;
+  }
+  .step-text {
+    font-size: 14px;
+    color: var(--text);
+  }
+  .step-sublist {
+    margin: 6px 0 2px 16px;
+    padding: 0;
+    font-size: 13px;
+    color: var(--muted);
+  }
+  .inline-helper {
+    margin-top: 8px;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    align-items: center;
+  }
+  .helper-btn {
+    border: 1px solid var(--blue-border);
+    background: var(--blue-bg);
+    color: var(--blue);
+    font-size: 12px;
+    font-weight: 700;
+    padding: 6px 10px;
+    border-radius: 8px;
+    cursor: pointer;
+    font-variant-numeric: tabular-nums;
+  }
+  .helper-btn.running {
+    background: var(--blue);
+    color: #fff;
+  }
+  /* Stage 2.1 AVPU Push Buttons */
+  .avpu-bar {
+    margin-top: 8px;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    align-items: center;
+  }
+  .avpu-label {
+    font-size: 11px;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: var(--blue);
+    margin-right: 2px;
+  }
+  .avpu-btn {
+    border: 1px solid var(--blue-border);
+    background: #fff;
+    color: var(--blue);
+    font-size: 12px;
+    font-weight: 700;
+    padding: 6px 10px;
+    border-radius: 999px;
+    cursor: pointer;
+    user-select: none;
+  }
+  .avpu-btn.active {
+    background: var(--blue);
+    border-color: var(--blue);
+    color: #fff;
+  }
+  /* ABCDE Condition Tap Buttons */
+  .abcde-bar {
+    margin-top: 8px;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 5px;
+    align-items: center;
+  }
+  .abcde-pill {
+    border: 1px solid var(--blue-border);
+    background: #fff;
+    color: var(--blue);
+    font-size: 11px;
+    font-weight: 700;
+    padding: 5px 8px;
+    border-radius: 999px;
+    cursor: pointer;
+    user-select: none;
+  }
+  .abcde-pill.active {
+    background: #1d4ed8;
+    border-color: #1e40af;
+    color: #fff;
+  }
+  .o2-box {
+    margin-top: 8px;
+    padding: 8px 10px;
+    border-radius: 8px;
+    border: 1px solid #93c5fd;
+    background: #eff6ff;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+  .o2-status {
+    font-size: 12px;
+    font-weight: 700;
+    color: #1e3a8a;
+  }
+  .o2-btn {
+    border: 1px solid #1d4ed8;
+    background: #fff;
+    color: #1d4ed8;
+    font-size: 12px;
+    font-weight: 800;
+    padding: 6px 10px;
+    border-radius: 8px;
+    cursor: pointer;
+  }
+  .o2-btn.active {
+    background: #dc2626;
+    border-color: #991b1b;
+    color: #fff;
+  }
+  .abcde-pill.alert-pill.active {
+    background: #dc2626;
+    border-color: #991b1b;
+    color: #fff;
+  }
+  /* DCAP-BLS Tap Buttons */
+  .dcap-bar {
+    margin-top: 8px;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 5px;
+    align-items: center;
+  }
+  .dcap-label {
+    font-size: 10px;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: var(--muted);
+    margin-right: 2px;
+  }
+  .dcap-pill {
+    border: 1px solid #cbd5e1;
+    background: #f8fafc;
+    color: #0f172a;
+    font-size: 11px;
+    font-weight: 700;
+    padding: 5px 8px;
+    border-radius: 999px;
+    cursor: pointer;
+    user-select: none;
+  }
+  .stage-blue .dcap-pill.active {
+    background: #1d4ed8;
+    border-color: #1e40af;
+    color: #fff;
+  }
+  .stage-orange .dcap-pill.active {
+    background: #c2410c;
+    border-color: #9a3412;
+    color: #fff;
+  }
+  .dcap-pill.ok-pill.active {
+    background: #15803d;
+    border-color: #166534;
+    color: #fff;
+  }
+  .toggle-group {
+    display: flex;
+    gap: 8px;
+    width: 100%;
+    margin-top: 6px;
+  }
+  .toggle-btn {
+    flex: 1;
+    padding: 9px 10px;
+    border-radius: 8px;
+    font-size: 13px;
+    font-weight: 700;
+    border: 2px solid var(--border);
+    background: #fff;
+    color: var(--text);
+    cursor: pointer;
+  }
+  .toggle-btn.active-load {
+    background: #dc2626;
+    border-color: #dc2626;
+    color: #fff;
+  }
+  .toggle-btn.active-stay {
+    background: #ca8a04;
+    border-color: #ca8a04;
+    color: #fff;
+  }
+  /* Stage 4.1 Step 25 Patient Info Fill-out */
+  .patient-info-box {
+    margin-top: 8px;
+    padding: 10px;
+    border-radius: 10px;
+    border: 1px solid var(--orange-border);
+    background: #fffaf5;
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 8px;
+  }
+  @media (min-width: 520px) {
+    .patient-info-box { grid-template-columns: 1fr 1fr; }
+  }
+  .patient-field label {
+    display: block;
+    font-size: 10px;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: var(--orange);
+    margin-bottom: 3px;
+  }
+  .patient-field input {
+    width: 100%;
+    border: 1px solid #cbd5e1;
+    border-radius: 8px;
+    padding: 8px 10px;
+    font-size: 14px;
+    background: #fff;
+    color: var(--text);
+  }
+  .dob-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .dob-row input { flex: 1; }
+  .age-badge {
+    font-size: 12px;
+    font-weight: 800;
+    background: #ffedd5;
+    color: var(--orange);
+    border: 1px solid var(--orange-border);
+    padding: 7px 10px;
+    border-radius: 8px;
+    white-space: nowrap;
+    font-variant-numeric: tabular-nums;
+  }
+  .sex-group {
+    display: flex;
+    gap: 8px;
+  }
+  .sex-btn {
+    flex: 1;
+    border: 1px solid #cbd5e1;
+    background: #fff;
+    color: var(--text);
+    font-size: 13px;
+    font-weight: 700;
+    padding: 8px 10px;
+    border-radius: 8px;
+    cursor: pointer;
+  }
+  .sex-btn.active {
+    background: #ea580c;
+    border-color: #c2410c;
+    color: #fff;
+  }
+  .patient-field textarea {
+    width: 100%;
+    border: 1px solid #cbd5e1;
+    border-radius: 8px;
+    padding: 8px 10px;
+    font-size: 14px;
+    font-family: inherit;
+    background: #fff;
+    color: var(--text);
+    resize: vertical;
+    min-height: 44px;
+  }
+  .inline-input-box {
+    margin-top: 8px;
+    padding: 8px 10px;
+    border-radius: 8px;
+    border: 1px solid var(--blue-border);
+    background: #f8fafc;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+  .inline-input-box input {
+    width: 100%;
+    border: 1px solid #cbd5e1;
+    border-radius: 8px;
+    padding: 7px 10px;
+    font-size: 13px;
+    background: #fff;
+    color: var(--text);
+  }
+  .inline-hint {
+    font-size: 11px;
+    color: var(--muted);
+    font-weight: 600;
+  }
+  .other-pain-toggle {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--blue);
+    cursor: pointer;
+    user-select: none;
+  }
+  .other-pain-toggle input {
+    width: 16px;
+    height: 16px;
+    accent-color: #1d4ed8;
+    cursor: pointer;
+  }
+  .step5-bullets {
+    margin: 8px 0 2px 0;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+  .step5-bullet-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 6px 10px;
+    border-radius: 8px;
+    border: 1px solid var(--green-border);
+    background: #fff;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--text);
+    cursor: pointer;
+    user-select: none;
+  }
+  .step5-bullet-row.evident {
+    background: #fef2f2;
+    border-color: #fca5a5;
+    color: #991b1b;
+  }
+  .step5-bullet-row input {
+    width: 16px;
+    height: 16px;
+    accent-color: #dc2626;
+    cursor: pointer;
+    flex-shrink: 0;
+  }
+  .opq-box {
+    margin-top: 8px;
+    padding: 10px;
+    border-radius: 10px;
+    border: 1px solid var(--orange-border);
+    background: #fffaf5;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .opq-row {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+  .opq-label {
+    font-size: 11px;
+    font-weight: 800;
+    text-transform: uppercase;
+    color: var(--orange);
+    letter-spacing: 0.03em;
+  }
+  .opq-pills {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 5px;
+  }
+  .opq-pill {
+    border: 1px solid #cbd5e1;
+    background: #fff;
+    color: var(--text);
+    font-size: 11px;
+    font-weight: 700;
+    padding: 5px 8px;
+    border-radius: 999px;
+    cursor: pointer;
+  }
+  .opq-pill.active {
+    background: #ea580c;
+    border-color: #c2410c;
+    color: #fff;
+  }
+  .opq-summary {
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--text);
+    background: #fff;
+    border: 1px solid var(--orange-border);
+    border-radius: 8px;
+    padding: 7px 9px;
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  }
+  .patient-field input:focus,
+  .patient-field textarea:focus {
+    outline: 2px solid #ea580c;
+    border-color: #ea580c;
+  }
+  /* Vital Signs 5-min Log */
+  .vitals-wrapper {
+    padding: 12px;
+    background: #fffaf5;
+    border-top: 2px solid var(--orange-border);
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+  .timer-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    background: #fff;
+    border: 1px solid var(--orange-border);
+    border-radius: 10px;
+    padding: 10px 12px;
+    flex-wrap: wrap;
+  }
+  .timer-bar.alert {
+    background: #fef2f2;
+    border-color: #dc2626;
+    animation: pulse 1s infinite alternate;
+  }
+  @keyframes pulse {
+    from { box-shadow: 0 0 0 0 rgba(220,38,38,0.2); }
+    to { box-shadow: 0 0 0 6px rgba(220,38,38,0); }
+  }
+  .timer-display {
+    font-size: 20px;
+    font-weight: 800;
+    font-variant-numeric: tabular-nums;
+    color: var(--orange);
+  }
+  .timer-bar.alert .timer-display { color: #dc2626; }
+  .vital-card {
+    background: #fff;
+    border: 1px solid var(--orange-border);
+    border-radius: 10px;
+    overflow: hidden;
+  }
+  .vital-stamp-btn {
+    width: 100%;
+    border: none;
+    background: #ea580c;
+    color: #fff;
+    padding: 12px 14px;
+    font-size: 14px;
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    cursor: pointer;
+    font-variant-numeric: tabular-nums;
+  }
+  .vital-stamp-btn.stamped {
+    background: #15803d;
+  }
+  .vital-body {
+    padding: 10px 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .vital-group-label {
+    font-size: 11px;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: var(--muted);
+    margin-bottom: 4px;
+  }
+  /* Tap-to-Count Rate Box */
+  .tap-rate-box {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    background: #fff7ed;
+    border: 1px solid var(--orange-border);
+    border-radius: 10px;
+    padding: 8px;
+  }
+  .tap-rate-btn {
+    flex: 1;
+    border: none;
+    background: #ea580c;
+    color: #fff;
+    font-size: 13px;
+    font-weight: 700;
+    padding: 10px 12px;
+    border-radius: 8px;
+    cursor: pointer;
+    font-variant-numeric: tabular-nums;
+    text-align: left;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .tap-rate-btn:active {
+    background: #c2410c;
+    transform: scale(0.99);
+  }
+  .tap-rate-val {
+    font-size: 13px;
+    font-weight: 800;
+    background: rgba(255,255,255,0.2);
+    padding: 3px 8px;
+    border-radius: 6px;
+    font-variant-numeric: tabular-nums;
+  }
+  .tap-reset-btn {
+    border: 1px solid #cbd5e1;
+    background: #fff;
+    color: var(--muted);
+    font-size: 11px;
+    font-weight: 700;
+    padding: 10px 9px;
+    border-radius: 8px;
+    cursor: pointer;
+    flex-shrink: 0;
+  }
+  .pill-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+  .pill {
+    border: 1px solid #cbd5e1;
+    background: #f8fafc;
+    color: #1e293b;
+    font-size: 12px;
+    font-weight: 600;
+    padding: 6px 9px;
+    border-radius: 999px;
+    cursor: pointer;
+    user-select: none;
+  }
+  .pill.active {
+    background: #ea580c;
+    border-color: #c2410c;
+    color: #fff;
+  }
+  .vital-summary {
+    font-size: 12px;
+    background: #f8fafc;
+    border-top: 1px solid var(--border);
+    padding: 8px 12px;
+    color: var(--text);
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    word-break: break-word;
+  }
+  .footer-note {
+    font-size: 11px;
+    color: var(--muted);
+    text-align: center;
+    padding: 10px 14px;
+    line-height: 1.4;
+  }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div class="brand">
+    <div class="brand-icon" aria-hidden="true">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="white"><path d="M9 3h6v6h6v6h-6v6H9v-6H3V9h6z"/></svg>
+    </div>
+    <div>
+      <div class="brand-title">CSP Patient Assessment</div>
+      <div class="brand-sub">FA-F01-2026v2 &bull; Offline Pocket Book</div>
+    </div>
+  </div>
+  <div class="header-actions">
+    <div class="zoom-group" aria-label="Zoom controls">
+      <button class="btn-zoom" id="zoomOutBtn" type="button" title="Zoom out">-</button>
+      <span class="zoom-label" id="zoomLabel">100%</span>
+      <button class="btn-zoom" id="zoomInBtn" type="button" title="Zoom in">+</button>
+    </div>
+    <div class="progress-pill" id="progressPill">0 / 46</div>
+    <button class="btn-export" id="exportTxtBtn" type="button" title="Export 1Risk text summary">Export .txt</button>
+    <button class="btn-reset" id="resetAllBtn" type="button">Reset</button>
+  </div>
+</div>
+
+<div class="container"><div class="zoom-stage" id="zoomStage" style="display:flex;flex-direction:column;gap:12px;">
+
+  <!-- TOP OF FORM: ARRIVAL STAMP -->
+  <div class="card arrival-card">
+    <div class="arrival-top">
+      <div>
+        <div class="arrival-label">Scene Arrival Time Stamp</div>
+        <div class="arrival-time" id="arrivalDisplay">Not stamped</div>
+      </div>
+      <div class="arrival-elapsed" id="arrivalElapsed"></div>
+      <div class="arrival-gps" id="arrivalGps">GPS: Not captured</div>
+    </div>
+    <div class="arrival-btns">
+      <button class="btn-stamp-main" id="stampArrivalBtn" type="button">Stamp Arrival Time</button>
+      <button class="btn-secondary" id="retryGpsBtn" type="button">Retry GPS</button>
+      <button class="btn-secondary" id="clearArrivalBtn" type="button">Clear</button>
+    </div>
+  </div>
+
+  <!-- COLLAPSIBLE PAGE 1 OVERVIEW -->
+  <details class="card overview">
+    <summary>
+      <span>Page 1 Overview: Outcomes (Red / Green / Blue / Yellow / Orange)</span>
+      <span>&#9662;</span>
+    </summary>
+    <div class="overview-body">
+      <div class="overview-item" style="border-left-color:var(--red)"><strong>Overall Outcome:</strong> A first aider will safely, effectively, and efficiently approach an incident scene, assess patient for signs and symptoms to determine needs and to develop treatment and transportation strategies.</div>
+      <div class="overview-item" style="border-left-color:var(--green)"><strong>STAGE 1: Scene Survey and Communication:</strong> Effectively assess and communicate the immediate needs and safety concerns of the scene.</div>
+      <div class="overview-item" style="border-left-color:var(--blue)"><strong>STAGE 2.1: Approach:</strong> With consent, establish a clear, positive, professional relationship and communication pathway.</div>
+      <div class="overview-item" style="border-left-color:var(--blue)"><strong>STAGE 2.2: ABCDE:</strong> Identify potential life-threatening conditions and respond accordingly.</div>
+      <div class="overview-item" style="border-left-color:var(--blue)"><strong>STAGE 2.3: Neck to Femurs:</strong> Assess from neck to femur for signs and symptoms of any injuries in addition to the initial concern.</div>
+      <div class="overview-item" style="border-left-color:var(--yellow)"><strong>STAGE 3: Transportation Decision &amp; Communication:</strong> Develop and communicate status, treatment, and transportation plans; request additional assistance.</div>
+      <div class="overview-item" style="border-left-color:var(--orange)"><strong>STAGE 4.1: Vital Signs:</strong> Measure and record vital signs to establish a baseline; collect history throughout.</div>
+      <div class="overview-item" style="border-left-color:var(--orange)"><strong>STAGE 4.2: Head to Toes:</strong> Assess the entire body for any additional injuries or conditions.</div>
+      <div class="overview-item" style="border-left-color:var(--orange)"><strong>STAGE 4.3: Patient History &amp; Monitoring:</strong> Complete Patient Care Report / documentation and provide ongoing monitoring.</div>
+    </div>
+  </details>
+
+  <!-- STAGES CONTAINER -->
+  <div id="stagesRoot"></div>
+
+  <div class="footer-note">
+    Modifications to the Patient Assessment form are not permitted without the written approval of the national training and development portfolio leader.<br>
+    <strong>FA-F01-Patient-Assessment-2026v2</strong>
+  </div>
+  </div>
+</div>
+
+<script>
+(function() {
+  const STORAGE_KEY = 'csp_fa_f01_2026v2_pocket_v16';
+
+  const ABCDE_CONDITIONS = {
+    13: { label: 'Airway:', opts: ['Patent/Clear', 'Partial Obstruction', 'Complete Obstruction', 'Secretions/Blood', 'Adjunct Needed'], alerts: ['Partial Obstruction', 'Complete Obstruction', 'Secretions/Blood'] },
+    14: { label: 'Breathing:', opts: ['Normal', 'Apneic/Absent', 'Shallow', 'Laboured', 'Tachypneic', 'Bradypneic', 'Asymmetric'], alerts: ['Apneic/Absent', 'Laboured', 'Asymmetric'] },
+    15: { label: 'Pulse:', opts: ['Present', 'Absent', 'Weak', 'Bounding', 'Fast', 'Slow', 'Irregular'], alerts: ['Absent', 'Irregular'] },
+    16: { label: 'SMR/Neuro:', opts: ['SMR Indicated', 'No Neck/Back Pain', 'Pain/Tingling', 'PMS Intact', 'PMS Deficit'], alerts: ['SMR Indicated', 'Pain/Tingling', 'PMS Deficit'] },
+    17: { label: 'Env:', opts: ['Cold/Wind', 'Wet/Snow', 'Hypothermia Risk', 'Heat Risk', 'Protected'], alerts: ['Hypothermia Risk', 'Heat Risk'] }
+  };
+
+  const DCAP_BLS_OPTS = [
+    { code: 'D', title: 'Deformities', alert: true },
+    { code: 'C', title: 'Contusions', alert: true },
+    { code: 'A', title: 'Abrasions', alert: true },
+    { code: 'P', title: 'Punctures/Penetrations', alert: true },
+    { code: 'B', title: 'Burns', alert: true },
+    { code: 'L', title: 'Lacerations', alert: true },
+    { code: 'S', title: 'Swelling', alert: true },
+    { code: 'No DCAP-BLS', title: 'No DCAP-BLS findings', ok: true }
+  ];
+
+  const STAGES = [
+    {
+      id: 'stage1',
+      color: 'green',
+      title: 'STAGE 1: Scene Survey and Communication',
+      outcome: 'When approaching an incident site, the first aider will effectively assess and communicate the immediate needs and safety concerns of the scene.',
+      groups: [
+        {
+          sub: null,
+          steps: [
+            { n: 1, text: 'Consider scene safety: "Are there any dangers to self or others?"' },
+            { n: 2, text: 'Communicate, noting time of arrival on scene and location. Continue to communicate as needed.' },
+            { n: 3, text: 'Look for the mechanism of injury and number of people' },
+            { n: 4, text: 'Conduct triage if necessary' },
+            { n: 5, text: 'For each patient, look for:', bullets: ['severe bleeding', 'angulated fractures', "patient's physical and emotional response", "patient's skin condition (colour, moisture)"] },
+            { n: 6, text: 'Consider the PPE required' },
+            { n: 7, text: 'Ensure scene survey is complete before approaching patient (Stage 2)' }
+          ]
+        }
+      ]
+    },
+    {
+      id: 'stage2',
+      color: 'blue',
+      title: 'STAGE 2: Primary Assessment',
+      outcome: 'Identify potential life-threatening conditions and respond accordingly.',
+      groups: [
+        {
+          sub: 'STAGE 2.1: Approach',
+          steps: [
+            { n: 8, text: 'Approach the patient face to face (if possible) maintaining a safe distance as appropriate. Obtain consent: "Hello, my name is.... I am a Canadian Ski Patroller trained in first aid. May I help you?" Assess level of consciousness (LOC - AVPU). Caution patient not to move: "Please do not move until I have checked you for injuries."', avpu: true },
+            { n: 9, text: 'Ask: "What is your name?"', nameInput: true },
+            { n: 10, text: 'Ask: "What happened?" "How long ago did it happen?"', complaintInput: true },
+            { n: 11, text: 'Ask: "Do you hurt anywhere?" "Have you had this before?"', otherPainFlag: true },
+            { n: 12, text: "Acknowledge the patient's chief complaint and quickly check the site for life-threatening signs/symptoms" }
+          ]
+        },
+        {
+          sub: 'STAGE 2.2: ABCDE',
+          steps: [
+            { n: 13, text: 'A: Check for and, if necessary, establish a clear airway', abcde: true },
+            { n: 14, text: 'B: Look, listen, and feel for breathing for presence, depth and effort for no more than 10 seconds. Ask: "Can you take a deep breath?"; "How did that feel?"', timer: 'breathing', abcde: true },
+            { n: 15, text: 'C: Assess pulse for presence, strength, and rhythm for no more than 10 seconds', timer: 'pulse', abcde: true },
+            { n: 16, text: 'D: Consider the need for SMR protocol: Ask: "Do you have any pain or tingling in your neck or back?"; "Can you wiggle your fingers and toes?"; "Can you feel your fingers and toes?" Assess the neck and cervical vertebrae', abcde: true },
+            { n: 17, text: 'E: Consider environmental conditions', abcde: true }
+          ]
+        },
+        {
+          sub: 'STAGE 2.3: Neck to Femurs',
+          steps: [
+            { n: 18, text: 'Assess the neck and back (Cervical vertebrae to coccyx)', dcap: true },
+            { n: 19, text: 'Assess the chest: Squeeze at sides once with both hands', dcap: true },
+            { n: 20, text: 'Assess the abdomen: Four quadrants', dcap: true },
+            { n: 21, text: 'Assess the pelvis: Squeeze iliac crests together', dcap: true },
+            { n: 22, text: 'Assess the femurs: Firmly squeeze each femur with both hands', dcap: true }
+          ]
+        }
+      ]
+    },
+    {
+      id: 'stage3',
+      color: 'yellow',
+      title: 'STAGE 3: Transportation Decision and Communication',
+      outcome: 'Develop and clearly communicate status, treatment, and transportation plans, requesting any necessary additional assistance.',
+      groups: [
+        {
+          sub: null,
+          steps: [
+            { n: 23, text: "Make a transportation decision if not already made and communicated. ('load and go' or 'stay and treat')", transport: true },
+            { n: 24, text: 'Communicate severity and details of injuries, additional assistance and resources required. Activate EMS if necessary' }
+          ]
+        }
+      ]
+    },
+    {
+      id: 'stage4',
+      color: 'orange',
+      title: 'STAGE 4: Secondary Assessment',
+      outcome: 'Establish baseline vital signs, assess entire body head to toes, complete documentation and provide ongoing monitoring.',
+      groups: [
+        {
+          sub: 'STAGE 4.1: Vital Signs',
+          steps: [
+            { n: 25, text: "Record patient's name and contact details, and findings from primary assessment", patientInfo: true },
+            { n: 26, text: "Collect patient's medical history" },
+            { n: 27, text: 'Record time vital signs were measured' },
+            { n: 28, text: 'Reassess airway and measure breathing (rate, depth, effort)' },
+            { n: 29, text: 'Measure pulse (rate, strength, rhythm)' },
+            { n: 30, text: 'Estimate blood pressure (using pulse or measure by cuff and stethoscope)' },
+            { n: 31, text: 'Reassess level of consciousness (AVPU)' },
+            { n: 32, text: 'Observe pupils (size, equality and reaction)' },
+            { n: 33, text: 'Observe skin condition (colour, moisture, temperature)' },
+            { n: 34, text: 'Evaluate pain (OPQRST)', opqrst: true },
+            { n: 35, text: 'Look for MedicAlert®' }
+          ],
+          vitalsLog: true
+        },
+        {
+          sub: 'STAGE 4.2: Head to Toes',
+          steps: [
+            { n: 36, text: 'Assess head: Examine eyes, nose, ears, mouth, and jaw', dcap: true },
+            { n: 37, text: 'Assess neck and back (feel out beyond the spinal cord)', dcap: true },
+            { n: 38, text: 'Assess right clavicle and scapula', dcap: true },
+            { n: 39, text: 'Assess left clavicle and scapula', dcap: true },
+            { n: 40, text: 'Reassess chest', dcap: true },
+            { n: 41, text: 'Reassess abdomen: Four quadrants', dcap: true },
+            { n: 42, text: 'Reassess pelvis', dcap: true },
+            { n: 43, text: 'Assess right and left legs (femur to toes): Check PMS', dcap: true },
+            { n: 44, text: 'Assess right and left arms (check shoulder to fingers): Check PMS', dcap: true },
+            { n: 45, text: "Reassess patient's vital signs and monitor the injury or illness signs and symptoms on an ongoing basis as appropriate to the circumstance" }
+          ]
+        },
+        {
+          sub: 'STAGE 4.3: Patient History and Monitoring',
+          steps: [
+            { n: 46, text: 'Complete first aid documentation as required by area management or event protocols and prepare patient for transfer or discharge' }
+          ]
+        }
+      ]
+    }
+  ];
+
+  const AVPU_OPTS = ['A (Alert)', 'V (Verbal)', 'P (Pain)', 'U (Unresp)'];
+
+  const OPQRST_CONFIG = [
+    { key: 'O', label: 'O — Onset', opts: ['Sudden', 'Gradual', 'During Activity', 'At Rest', 'Trauma'] },
+    { key: 'P', label: 'P — Provocation / Palliation', opts: ['Movement', 'Touch/Palpation', 'Deep Breath', 'Rest', 'Splinting', 'Position'] },
+    { key: 'Q', label: 'Q — Quality', opts: ['Sharp', 'Dull', 'Ache', 'Burning', 'Crushing', 'Throbbing', 'Stabbing'] },
+    { key: 'R', label: 'R — Region / Radiation', opts: ['Localized', 'Radiating', 'Neck/Back', 'Chest', 'Abdomen', 'Limb'] },
+    { key: 'S', label: 'S — Severity (0–10)', opts: ['0', '1', '2', '3', '4', '5', '6', '7', '8', '9', '10'], single: true },
+    { key: 'T', label: 'T — Time', opts: ['Constant', 'Intermittent', 'Improving', 'Worsening', '<1 hr', 'Hours'] }
+  ];
+
+  const VITAL_OPTIONS = [
+    { key: 'pulseRate', label: 'Pulse Rate', tapRate: true, unit: 'bpm' },
+    { key: 'pulseStr', label: 'Pulse Strength', opts: ['Strong', 'Weak', 'Bounding'] },
+    { key: 'pulseRhy', label: 'Pulse Rhythm', opts: ['Regular', 'Irregular'] },
+    { key: 'breathRate', label: 'Breathing Rate', tapRate: true, unit: '/min' },
+    { key: 'breathDepth', label: 'Breathing Depth', opts: ['Normal', 'Shallow', 'Deep'] },
+    { key: 'breathEff', label: 'Breathing Effort', opts: ['Easy', 'Laboured'] },
+    { key: 'bp', label: 'BP (Est. / Cuff)', opts: ['Radial 80+', 'Femoral 70+', 'Carotid 60+', '120/80', '110/70', '130/80', '140/90', '<90/60'] },
+    { key: 'loc', label: 'LOC (AVPU)', opts: AVPU_OPTS },
+    { key: 'pupils', label: 'Pupils', opts: ['PEARL', 'Equal', 'Unequal', 'Reactive', 'Sluggish', 'Fixed', 'Dilated', 'Constricted'], multi: true },
+    { key: 'skinCol', label: 'Skin Colour', opts: ['Pink/Norm', 'Pale', 'Flushed', 'Cyanotic', 'Jaundiced'] },
+    { key: 'skinMoist', label: 'Skin Moisture', opts: ['Dry', 'Moist', 'Clammy', 'Diaphoretic'] },
+    { key: 'skinTemp', label: 'Skin Temp', opts: ['Warm', 'Cool', 'Cold', 'Hot'] }
+  ];
+
+  const DEFAULT_STATE = () => ({
+    checked: {},
+    arrivalTs: null,
+    arrivalStr: '',
+    step5Evident: {},
+    incidentLocation: null,
+    primaryAvpu: null,
+    patientInfo: { name: '', phone: '', emergencyContact: '', dob: '', sex: '', chiefComplaint: '', otherPain: '', allergies: '', meds: '', pmhx: '', notes: '' },
+    zoom: 1,
+    abcde: {},
+    dcap: {},
+    transport: null,
+    transportManual: false,
+    o2Requested: false,
+    opqrst: { O: [], P: [], Q: [], R: [], S: '', T: [] },
+    vitals: [0, 1, 2, 3].map(() => ({ time: '', data: {} }))
+  });
+
+  let state = loadState();
+  let timer10s = { breathing: null, pulse: null };
+  let timer5m = null;
+  let timer5mLeft = 300;
+  let timer5mRunning = false;
+  let tapSessions = {};
+
+  function loadState() {
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (!raw) return DEFAULT_STATE();
+      const parsed = JSON.parse(raw);
+      const merged = Object.assign(DEFAULT_STATE(), parsed);
+      merged.patientInfo = Object.assign(DEFAULT_STATE().patientInfo, parsed.patientInfo || {});
+      return merged;
+    } catch (e) {
+      return DEFAULT_STATE();
+    }
+  }
+
+  function saveState() {
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    } catch (e) {}
+  }
+
+  function isAbcCompromised() {
+    const abcSteps = [13, 14, 15];
+    const hits = [];
+    abcSteps.forEach(n => {
+      const cfg = ABCDE_CONDITIONS[n];
+      const cur = Array.isArray(state.abcde[n]) ? state.abcde[n] : [];
+      const alerts = cur.filter(opt => cfg.alerts.includes(opt));
+      if (alerts.length) {
+        hits.push(cfg.label.replace(':', '') + ': ' + alerts.join(', '));
+      }
+    });
+    return hits;
+  }
+
+  function getLoadAndGoReasons() {
+    const reasons = [];
+    // 0. Stage 1, Step 5 evident findings
+    const s5 = state.step5Evident || {};
+    const s5Hits = Object.keys(s5).filter(k => s5[k]);
+    if (s5Hits.length) {
+      reasons.push('Scene Survey (Step 5): ' + s5Hits.join(', '));
+    }
+    // 1. LOC different from Alert (tapped)
+    if (state.primaryAvpu && state.primaryAvpu !== 'A (Alert)') {
+      reasons.push('LOC: ' + state.primaryAvpu);
+    }
+    // 2. Any ABCDE at-risk / alert pill tapped
+    Object.keys(ABCDE_CONDITIONS).forEach(k => {
+      const n = parseInt(k, 10);
+      const cfg = ABCDE_CONDITIONS[n];
+      const cur = Array.isArray(state.abcde[n]) ? state.abcde[n] : [];
+      const hits = cur.filter(opt => cfg.alerts.includes(opt));
+      if (hits.length) {
+        reasons.push(cfg.label.replace(':', '') + ' (' + hits.join(', ') + ')');
+      }
+    });
+    // 3. Stage 1 / Primary high-acuity DCAP-BLS findings (chest, pelvis, femurs, neck/back)
+    [18, 19, 20, 21, 22].forEach(n => {
+      const cur = Array.isArray(state.dcap[n]) ? state.dcap[n] : [];
+      if (cur.some(x => x && x !== 'No DCAP-BLS')) {
+        reasons.push('Primary DCAP-BLS step ' + n);
+      }
+    });
+    if (state.o2Requested) {
+      reasons.push('O2 Requested');
+    }
+    return reasons;
+  }
+
+  function syncTransportWithRisks() {
+    const reasons = getLoadAndGoReasons();
+    if (reasons.length > 0 && !state.transportManual) {
+      state.transport = 'load';
+    }
+    return reasons;
+  }
+
+  function applyZoom() {
+    const z = Math.min(1.5, Math.max(0.85, state.zoom || 1));
+    state.zoom = z;
+    const stage = document.getElementById('zoomStage');
+    const lbl = document.getElementById('zoomLabel');
+    if (stage) {
+      stage.style.transform = z === 1 ? '' : 'scale(' + z + ')';
+      stage.style.width = z === 1 ? '' : (100 / z) + '%';
+    }
+    if (lbl) lbl.textContent = Math.round(z * 100) + '%';
+  }
+
+  function formatTime(d) {
+    return d.toTimeString().slice(0, 8);
+  }
+
+  function formatMMSS(sec) {
+    const m = Math.floor(Math.max(0, sec) / 60);
+    const s = Math.max(0, sec) % 60;
+    return String(m).padStart(2, '0') + ':' + String(s).padStart(2, '0');
+  }
+
+  function updateProgress() {
+    const count = Object.values(state.checked).filter(Boolean).length;
+    document.getElementById('progressPill').textContent = count + ' / 46';
+  }
+
+  function formatGpsText(loc) {
+    if (!loc) return 'GPS: Not captured';
+    if (loc.error) return 'GPS: ' + loc.error;
+    const lat = Number(loc.lat).toFixed(5);
+    const lon = Number(loc.lon).toFixed(5);
+    const acc = loc.acc ? ' (±' + Math.round(loc.acc) + 'm)' : '';
+    return 'GPS: ' + lat + ', ' + lon + acc;
+  }
+
+  function updateArrivalUI() {
+    const disp = document.getElementById('arrivalDisplay');
+    const elap = document.getElementById('arrivalElapsed');
+    const gps = document.getElementById('arrivalGps');
+    if (state.arrivalStr && state.arrivalTs) {
+      disp.textContent = state.arrivalStr;
+      const diffSec = Math.floor((Date.now() - state.arrivalTs) / 1000);
+      elap.textContent = '+' + formatMMSS(diffSec) + ' elapsed';
+    } else {
+      disp.textContent = 'Not stamped';
+      elap.textContent = '';
+    }
+    if (gps) gps.textContent = formatGpsText(state.incidentLocation);
+  }
+
+  function captureGpsLocation() {
+    if (!navigator.geolocation) {
+      state.incidentLocation = { error: 'Geolocation unavailable' };
+      saveState();
+      updateArrivalUI();
+      return;
+    }
+    state.incidentLocation = { error: 'Fetching GPS...' };
+    saveState();
+    updateArrivalUI();
+    navigator.geolocation.getCurrentPosition(
+      (pos) => {
+        state.incidentLocation = {
+          lat: pos.coords.latitude,
+          lon: pos.coords.longitude,
+          acc: pos.coords.accuracy,
+          ts: Date.now()
+        };
+        saveState();
+        updateArrivalUI();
+      },
+      (err) => {
+        state.incidentLocation = { error: err && err.message ? err.message : 'Permission denied / unavailable' };
+        saveState();
+        updateArrivalUI();
+      },
+      { enableHighAccuracy: true, timeout: 10000, maximumAge: 0 }
+    );
+  }
+
+  setInterval(() => {
+    if (state.arrivalTs) updateArrivalUI();
+  }, 1000);
+
+  document.getElementById('stampArrivalBtn').addEventListener('click', () => {
+    const now = new Date();
+    state.arrivalTs = now.getTime();
+    state.arrivalStr = formatTime(now);
+    state.checked[2] = true;
+    saveState();
+    updateArrivalUI();
+    captureGpsLocation();
+    renderStages();
+    updateProgress();
+  });
+
+  document.getElementById('retryGpsBtn').addEventListener('click', () => {
+    captureGpsLocation();
+  });
+
+  document.getElementById('clearArrivalBtn').addEventListener('click', () => {
+    state.arrivalTs = null;
+    state.arrivalStr = '';
+    state.incidentLocation = null;
+    saveState();
+    updateArrivalUI();
+  });
+
+  // Detect embedded iframe (e.g., Google Sites) where geolocation may be blocked
+  if (window.self !== window.top) {
+    const gpsEl = document.getElementById('arrivalGps');
+    if (gpsEl && !state.incidentLocation) {
+      gpsEl.textContent = 'GPS: Embedded frame — open directly in browser for GPS';
+    }
+  }
+
+  document.getElementById('zoomInBtn').addEventListener('click', () => {
+    state.zoom = Math.min(1.5, Math.round(((state.zoom || 1) + 0.1) * 10) / 10);
+    saveState();
+    applyZoom();
+  });
+  document.getElementById('zoomOutBtn').addEventListener('click', () => {
+    state.zoom = Math.max(0.85, Math.round(((state.zoom || 1) - 0.1) * 10) / 10);
+    saveState();
+    applyZoom();
+  });
+
+  function buildExportText() {
+    const p = state.patientInfo || {};
+    const opq = state.opqrst || { O: [], P: [], Q: [], R: [], S: '', T: [] };
+    const lines = [];
+    lines.push('=== CSP PATIENT ASSESSMENT — 1RISK FORM EXPORT ===');
+    lines.push('Form Reference: FA-F01-Patient-Assessment-2026v2');
+    lines.push('Generated: ' + new Date().toLocaleString());
+    lines.push('Scene Arrival Time: ' + (state.arrivalStr || 'Not stamped'));
+    lines.push('Incident GPS Location: ' + formatGpsText(state.incidentLocation));
+    lines.push('');
+
+    lines.push('--- PATIENT & CONTACT DETAILS ---');
+    lines.push('Name: ' + (p.name || ''));
+    lines.push('Date of Birth: ' + (p.dob || ''));
+    lines.push('Sex: ' + (p.sex || ''));
+    lines.push('Phone / Contact: ' + (p.phone || ''));
+    lines.push('Emergency Contact: ' + (p.emergencyContact || ''));
+    lines.push('Chief Complaint: ' + (p.chiefComplaint || ''));
+    lines.push('Hurt Anywhere Else: ' + (p.otherPain || (state.otherPainChecked ? 'Yes (no details entered)' : 'No')));
+    lines.push('Allergies: ' + (p.allergies || ''));
+    lines.push('Medications: ' + (p.meds || ''));
+    lines.push('Past Medical History (PMHx): ' + (p.pmhx || ''));
+    lines.push('Primary Findings Note: ' + (p.notes || ''));
+    lines.push('');
+
+    lines.push('--- PRIMARY ASSESSMENT & TRANSPORT ---');
+    const s5Keys = Object.keys(state.step5Evident || {}).filter(k => state.step5Evident[k]);
+    lines.push('Scene Survey (Step 5) Evident: ' + (s5Keys.length ? s5Keys.join(', ') : 'None'));
+    lines.push('Primary LOC (AVPU): ' + (state.primaryAvpu || 'Not recorded'));
+    Object.keys(ABCDE_CONDITIONS).forEach(k => {
+      const n = parseInt(k, 10);
+      const cur = Array.isArray(state.abcde[n]) ? state.abcde[n] : [];
+      if (cur.length) {
+        lines.push(ABCDE_CONDITIONS[n].label + ' ' + cur.join(', '));
+      }
+    });
+    lines.push('O2 Requested: ' + (state.o2Requested ? 'Yes' : 'No'));
+    lines.push('Transport Decision: ' + (state.transport === 'load' ? 'Load & Go' : state.transport === 'stay' ? 'Stay & Treat' : 'Not selected'));
+    const reasons = getLoadAndGoReasons();
+    if (reasons.length) {
+      lines.push('Load & Go Triggers: ' + reasons.join(' | '));
+    }
+    lines.push('');
+
+    lines.push('--- DCAP-BLS FINDINGS ---');
+    const stepLabels = {
+      18: 'Neck/Back (Primary)', 19: 'Chest (Primary)', 20: 'Abdomen (Primary)',
+      21: 'Pelvis (Primary)', 22: 'Femurs (Primary)',
+      36: 'Head (Secondary)', 37: 'Neck/Back (Secondary)', 38: 'R Clavicle/Scapula',
+      39: 'L Clavicle/Scapula', 40: 'Chest (Secondary)', 41: 'Abdomen (Secondary)',
+      42: 'Pelvis (Secondary)', 43: 'Legs / PMS', 44: 'Arms / PMS'
+    };
+    let hasDcap = false;
+    Object.keys(stepLabels).forEach(k => {
+      const n = parseInt(k, 10);
+      const cur = Array.isArray(state.dcap[n]) ? state.dcap[n] : [];
+      if (cur.length) {
+        hasDcap = true;
+        lines.push(stepLabels[n] + ': ' + cur.join(', '));
+      }
+    });
+    if (!hasDcap) lines.push('None recorded');
+    lines.push('');
+
+    lines.push('--- PAIN EVALUATION (OPQRST) ---');
+    ['O', 'P', 'Q', 'R', 'T'].forEach(k => {
+      if (Array.isArray(opq[k]) && opq[k].length) {
+        lines.push(k + ': ' + opq[k].join(', '));
+      }
+    });
+    if (opq.S !== '' && opq.S !== undefined) {
+      lines.push('S (Severity): ' + opq.S + '/10');
+    }
+    lines.push('');
+
+    lines.push('--- VITAL SIGNS LOG ---');
+    (state.vitals || []).forEach((v, idx) => {
+      const summary = buildVitalSummary(v.data || {});
+      if (v.time || (summary && summary !== 'Tap options above to build summary')) {
+        lines.push('Set ' + (idx + 1) + ' (' + (v.time || 'No timestamp') + '): ' + summary);
+      }
+    });
+    lines.push('');
+
+    const checkedNums = Object.keys(state.checked || {}).filter(k => state.checked[k]).map(n => parseInt(n, 10)).sort((a, b) => a - b);
+    lines.push('--- COMPLETED CHECKLIST STEPS ---');
+    lines.push(checkedNums.length + ' / 46 completed: ' + (checkedNums.length ? checkedNums.join(', ') : 'None'));
+
+    return lines.join('\n');
+  }
+
+  document.getElementById('exportTxtBtn').addEventListener('click', () => {
+    const text = buildExportText();
+    const blob = new Blob([text], { type: 'text/plain;charset=utf-8' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    const safeName = (state.patientInfo && state.patientInfo.name ? state.patientInfo.name.replace(/[^a-z0-9]+/gi, '_').toLowerCase() : 'patient');
+    a.href = url;
+    a.download = 'csp_1risk_export_' + safeName + '.txt';
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    URL.revokeObjectURL(url);
+  });
+
+  document.getElementById('resetAllBtn').addEventListener('click', () => {
+    if (!confirm('Reset all checkboxes, arrival stamp, AVPU, ABCDE, DCAP-BLS, and vital signs?')) return;
+    if (timer5m) { clearInterval(timer5m); timer5m = null; }
+    timer5mLeft = 300;
+    timer5mRunning = false;
+    tapSessions = {};
+    state = DEFAULT_STATE();
+    saveState();
+    updateArrivalUI();
+    renderStages();
+    updateProgress();
+  });
+
+  function start10sTimer(type, btn) {
+    if (timer10s[type]) {
+      clearInterval(timer10s[type]);
+      timer10s[type] = null;
+      btn.classList.remove('running');
+      btn.textContent = type === 'breathing' ? 'Start 10s Breathing Timer' : 'Start 10s Pulse Timer';
+      return;
+    }
+    let left = 10;
+    btn.classList.add('running');
+    btn.textContent = left + 's remaining... (tap to stop)';
+    timer10s[type] = setInterval(() => {
+      left--;
+      if (left <= 0) {
+        clearInterval(timer10s[type]);
+        timer10s[type] = null;
+        btn.classList.remove('running');
+        btn.textContent = 'Done (10s) - Tap to restart';
+      } else {
+        btn.textContent = left + 's remaining... (tap to stop)';
+      }
+    }, 1000);
+  }
+
+  function start5mTimer() {
+    if (timer5m) clearInterval(timer5m);
+    timer5mLeft = 300;
+    timer5mRunning = true;
+    update5mTimerUI();
+    timer5m = setInterval(() => {
+      timer5mLeft--;
+      if (timer5mLeft <= 0) {
+        clearInterval(timer5m);
+        timer5m = null;
+        timer5mRunning = false;
+        timer5mLeft = 0;
+      }
+      update5mTimerUI();
+    }, 1000);
+  }
+
+  function update5mTimerUI() {
+    const bar = document.getElementById('timer5mBar');
+    const disp = document.getElementById('timer5mDisplay');
+    const btn = document.getElementById('timer5mBtn');
+    if (!bar || !disp || !btn) return;
+    disp.textContent = formatMMSS(timer5mLeft);
+    if (timer5mLeft === 0) {
+      bar.classList.add('alert');
+      btn.textContent = 'Time Up! Restart 5:00';
+    } else {
+      bar.classList.remove('alert');
+      btn.textContent = timer5mRunning ? 'Restart 5:00' : 'Start 5:00';
+    }
+  }
+
+  function buildVitalSummary(data) {
+    const parts = [];
+    if (data.pulseRate || data.pulseStr || data.pulseRhy) {
+      parts.push('P: ' + [data.pulseRate, data.pulseStr, data.pulseRhy].filter(Boolean).join('/'));
+    }
+    if (data.breathRate || data.breathDepth || data.breathEff) {
+      parts.push('R: ' + [data.breathRate, data.breathDepth, data.breathEff].filter(Boolean).join('/'));
+    }
+    if (data.bp) parts.push('BP: ' + data.bp);
+    if (data.loc) parts.push('LOC: ' + data.loc);
+    if (Array.isArray(data.pupils) && data.pupils.length) parts.push('Pupils: ' + data.pupils.join(','));
+    if (data.skinCol || data.skinMoist || data.skinTemp) {
+      parts.push('Skin: ' + [data.skinCol, data.skinMoist, data.skinTemp].filter(Boolean).join('/'));
+    }
+    return parts.length ? parts.join(' | ') : 'Tap options above to build summary';
+  }
+
+  function renderVitalsLog() {
+    const wrap = document.createElement('div');
+    wrap.className = 'vitals-wrapper';
+
+    const bar = document.createElement('div');
+    bar.className = 'timer-bar' + (timer5mLeft === 0 ? ' alert' : '');
+    bar.id = 'timer5mBar';
+    bar.innerHTML = `
+      <div>
+        <div style="font-size:11px;font-weight:800;text-transform:uppercase;color:#c2410c;">5-Minute Reassessment Timer</div>
+        <div class="timer-display" id="timer5mDisplay">${formatMMSS(timer5mLeft)}</div>
+      </div>
+      <button type="button" class="btn-secondary" id="timer5mBtn" style="border-color:#fdba74;color:#c2410c;font-weight:700;">${timer5mRunning ? 'Restart 5:00' : 'Start 5:00'}</button>
+    `;
+    wrap.appendChild(bar);
+
+    bar.querySelector('#timer5mBtn').addEventListener('click', start5mTimer);
+
+    const labels = ['Set 1: 0 min', 'Set 2: +5 min', 'Set 3: +10 min', 'Set 4: +15 min'];
+    state.vitals.forEach((v, idx) => {
+      const card = document.createElement('div');
+      card.className = 'vital-card';
+
+      const stampBtn = document.createElement('button');
+      stampBtn.type = 'button';
+      stampBtn.className = 'vital-stamp-btn' + (v.time ? ' stamped' : '');
+      stampBtn.innerHTML = `<span>${labels[idx]}</span><span>${v.time ? '&#10003; ' + v.time : 'Tap to Stamp'}</span>`;
+      stampBtn.addEventListener('click', () => {
+        state.vitals[idx].time = formatTime(new Date());
+        saveState();
+        stampBtn.classList.add('stamped');
+        stampBtn.innerHTML = `<span>${labels[idx]}</span><span>&#10003; ${state.vitals[idx].time}</span>`;
+        start5mTimer();
+      });
+      card.appendChild(stampBtn);
+
+      const body = document.createElement('div');
+      body.className = 'vital-body';
+
+      const summary = document.createElement('div');
+      summary.className = 'vital-summary';
+      summary.textContent = buildVitalSummary(v.data);
+
+      VITAL_OPTIONS.forEach(group => {
+        const gDiv = document.createElement('div');
+        const gLabel = document.createElement('div');
+        gLabel.className = 'vital-group-label';
+        gLabel.textContent = group.label;
+        gDiv.appendChild(gLabel);
+
+        if (group.tapRate) {
+          const box = document.createElement('div');
+          box.className = 'tap-rate-box';
+
+          const tapBtn = document.createElement('button');
+          tapBtn.type = 'button';
+          tapBtn.className = 'tap-rate-btn';
+
+          const labelSpan = document.createElement('span');
+          labelSpan.textContent = group.key === 'pulseRate' ? 'Tap Beat (Pulse)' : 'Tap Breath (Resp)';
+          const valSpan = document.createElement('span');
+          valSpan.className = 'tap-rate-val';
+          valSpan.textContent = v.data[group.key] || 'Tap to measure';
+
+          tapBtn.appendChild(labelSpan);
+          tapBtn.appendChild(valSpan);
+
+          const sessKey = idx + '_' + group.key;
+          if (group.key === 'pulseRate') {
+            labelSpan.textContent = 'Tap Beat (+4 bpm / 15s)';
+          } else if (group.key === 'breathRate') {
+            labelSpan.textContent = 'Tap Breath (+4 /min / 15s)';
+          }
+          tapBtn.addEventListener('click', () => {
+            const now = Date.now();
+            if (group.key === 'pulseRate' || group.key === 'breathRate') {
+              let sess = tapSessions[sessKey];
+              if (!sess || sess.done) {
+                if (sess && sess.timer) clearInterval(sess.timer);
+                sess = { count: 1, startedAt: now, done: false, timer: null };
+                tapSessions[sessKey] = sess;
+                const updatePulseUI = () => {
+                  const elapsed = Math.floor((Date.now() - sess.startedAt) / 1000);
+                  const left = Math.max(0, 15 - elapsed);
+                  const bpm = sess.count * 4;
+                  const formatted = bpm + ' ' + group.unit;
+                  state.vitals[idx].data[group.key] = formatted;
+                  saveState();
+                  summary.textContent = buildVitalSummary(state.vitals[idx].data);
+                  if (left <= 0) {
+                    clearInterval(sess.timer);
+                    sess.timer = null;
+                    sess.done = true;
+                    valSpan.textContent = formatted + ' (15s done)';
+                  } else {
+                    valSpan.textContent = formatted + ' (' + left + 's left)';
+                  }
+                };
+                updatePulseUI();
+                sess.timer = setInterval(updatePulseUI, 250);
+              } else {
+                const elapsed = (now - sess.startedAt) / 1000;
+                if (elapsed < 15) {
+                  sess.count += 1;
+                  const left = Math.max(0, Math.ceil(15 - elapsed));
+                  const bpm = sess.count * 4;
+                  const formatted = bpm + ' ' + group.unit;
+                  state.vitals[idx].data[group.key] = formatted;
+                  saveState();
+                  valSpan.textContent = formatted + ' (' + left + 's left)';
+                  summary.textContent = buildVitalSummary(state.vitals[idx].data);
+                }
+              }
+              return;
+            }
+            if (!tapSessions[sessKey] || (now - tapSessions[sessKey].lastTap > 5000)) {
+              tapSessions[sessKey] = { taps: [now], lastTap: now };
+              valSpan.textContent = '1st tap... keep tapping';
+            } else {
+              const sess = tapSessions[sessKey];
+              sess.taps.push(now);
+              sess.lastTap = now;
+              const elapsedSec = (now - sess.taps[0]) / 1000;
+              if (elapsedSec > 0) {
+                const rate = Math.round(((sess.taps.length - 1) / elapsedSec) * 60);
+                const formatted = rate + ' ' + group.unit;
+                state.vitals[idx].data[group.key] = formatted;
+                saveState();
+                valSpan.textContent = formatted + ' (' + sess.taps.length + ' taps)';
+                summary.textContent = buildVitalSummary(state.vitals[idx].data);
+              }
+            }
+          });
+
+          const resetBtn = document.createElement('button');
+          resetBtn.type = 'button';
+          resetBtn.className = 'tap-reset-btn';
+          resetBtn.textContent = 'Clear';
+          resetBtn.addEventListener('click', () => {
+            if (tapSessions[sessKey] && tapSessions[sessKey].timer) {
+              clearInterval(tapSessions[sessKey].timer);
+            }
+            delete tapSessions[sessKey];
+            delete state.vitals[idx].data[group.key];
+            saveState();
+            valSpan.textContent = 'Tap to measure';
+            summary.textContent = buildVitalSummary(state.vitals[idx].data);
+          });
+
+          box.appendChild(tapBtn);
+          box.appendChild(resetBtn);
+          gDiv.appendChild(box);
+          body.appendChild(gDiv);
+          return;
+        }
+
+        const row = document.createElement('div');
+        row.className = 'pill-row';
+        group.opts.forEach(opt => {
+          const pill = document.createElement('button');
+          pill.type = 'button';
+          const isActive = group.multi
+            ? (Array.isArray(v.data[group.key]) && v.data[group.key].includes(opt))
+            : (v.data[group.key] === opt);
+          pill.className = 'pill' + (isActive ? ' active' : '');
+          pill.textContent = opt;
+          pill.addEventListener('click', () => {
+            if (group.multi) {
+              const arr = Array.isArray(state.vitals[idx].data[group.key]) ? state.vitals[idx].data[group.key] : [];
+              const pos = arr.indexOf(opt);
+              if (pos >= 0) arr.splice(pos, 1);
+              else arr.push(opt);
+              state.vitals[idx].data[group.key] = arr;
+              pill.classList.toggle('active');
+            } else {
+              if (state.vitals[idx].data[group.key] === opt) {
+                delete state.vitals[idx].data[group.key];
+                pill.classList.remove('active');
+              } else {
+                state.vitals[idx].data[group.key] = opt;
+                Array.from(row.children).forEach(c => c.classList.remove('active'));
+                pill.classList.add('active');
+              }
+            }
+            saveState();
+            summary.textContent = buildVitalSummary(state.vitals[idx].data);
+          });
+          row.appendChild(pill);
+        });
+        gDiv.appendChild(row);
+        body.appendChild(gDiv);
+      });
+
+      card.appendChild(body);
+      card.appendChild(summary);
+      wrap.appendChild(card);
+    });
+
+    return wrap;
+  }
+
+  function renderStages() {
+    const root = document.getElementById('stagesRoot');
+    root.innerHTML = '';
+
+    STAGES.forEach(stage => {
+      const card = document.createElement('div');
+      card.className = 'card stage-' + stage.color;
+
+      const header = document.createElement('div');
+      header.className = 'stage-header';
+      header.textContent = stage.title;
+      card.appendChild(header);
+
+      const outcome = document.createElement('div');
+      outcome.className = 'stage-outcome';
+      outcome.textContent = 'Outcome: ' + stage.outcome;
+      card.appendChild(outcome);
+
+      stage.groups.forEach(group => {
+        if (group.sub) {
+          const sub = document.createElement('div');
+          sub.className = 'sub-header';
+          sub.textContent = group.sub;
+          card.appendChild(sub);
+        }
+
+        group.steps.forEach(step => {
+          const row = document.createElement('div');
+          row.className = 'step-row' + (state.checked[step.n] ? ' done' : '');
+
+          const check = document.createElement('div');
+          check.className = 'step-check';
+          check.innerHTML = state.checked[step.n] ? '&#10003;' : '';
+
+          const content = document.createElement('div');
+          content.className = 'step-content';
+          const textDiv = document.createElement('div');
+          textDiv.innerHTML = `<span class="step-num">${step.n}.</span><span class="step-text">${step.text}</span>`;
+          content.appendChild(textDiv);
+
+          if (step.bullets) {
+            if (step.n === 5) {
+              const wrap = document.createElement('div');
+              wrap.className = 'step5-bullets';
+              wrap.addEventListener('click', (e) => e.stopPropagation());
+              if (!state.step5Evident) state.step5Evident = {};
+              step.bullets.forEach(b => {
+                const lbl = document.createElement('label');
+                const isOn = Boolean(state.step5Evident[b]);
+                lbl.className = 'step5-bullet-row' + (isOn ? ' evident' : '');
+                const cb = document.createElement('input');
+                cb.type = 'checkbox';
+                cb.checked = isOn;
+                cb.addEventListener('change', () => {
+                  state.step5Evident[b] = cb.checked;
+                  state.transportManual = false;
+                  syncTransportWithRisks();
+                  saveState();
+                  renderStages();
+                });
+                const span = document.createElement('span');
+                span.textContent = b;
+                lbl.appendChild(cb);
+                lbl.appendChild(span);
+                wrap.appendChild(lbl);
+              });
+              content.appendChild(wrap);
+            } else {
+              const ul = document.createElement('ul');
+              ul.className = 'step-sublist';
+              step.bullets.forEach(b => {
+                const li = document.createElement('li');
+                li.textContent = b;
+                ul.appendChild(li);
+              });
+              content.appendChild(ul);
+            }
+          }
+
+          if (step.patientInfo) {
+            const box = document.createElement('div');
+            box.className = 'patient-info-box';
+            box.addEventListener('click', (e) => e.stopPropagation());
+
+            function calcAge(dobStr) {
+              if (!dobStr) return null;
+              const parts = dobStr.split('-');
+              if (parts.length !== 3) return null;
+              const y = parseInt(parts[0], 10);
+              const m = parseInt(parts[1], 10) - 1;
+              const d = parseInt(parts[2], 10);
+              const birth = new Date(y, m, d);
+              if (isNaN(birth.getTime())) return null;
+              const today = new Date();
+              let age = today.getFullYear() - birth.getFullYear();
+              const md = today.getMonth() - birth.getMonth();
+              if (md < 0 || (md === 0 && today.getDate() < birth.getDate())) age--;
+              return age >= 0 ? age : null;
+            }
+
+            const fields = [
+              { key: 'name', label: 'Patient Name', placeholder: 'Full name', type: 'text' },
+              { key: 'phone', label: 'Phone / Contact', placeholder: 'e.g. 250-555-0199', type: 'tel' },
+              { key: 'emergencyContact', label: 'Emergency Contact', placeholder: 'Name & phone', type: 'text' }
+            ];
+
+            fields.forEach(f => {
+              const wrap = document.createElement('div');
+              wrap.className = 'patient-field';
+              const lbl = document.createElement('label');
+              lbl.textContent = f.label;
+              const inp = document.createElement('input');
+              inp.type = f.type;
+              inp.placeholder = f.placeholder;
+              inp.value = state.patientInfo[f.key] || '';
+              inp.addEventListener('input', () => {
+                state.patientInfo[f.key] = inp.value;
+                saveState();
+              });
+              wrap.appendChild(lbl);
+              wrap.appendChild(inp);
+              box.appendChild(wrap);
+            });
+
+            // DOB + Auto Age
+            const dobWrap = document.createElement('div');
+            dobWrap.className = 'patient-field';
+            const dobLbl = document.createElement('label');
+            dobLbl.textContent = 'Date of Birth (Auto Age)';
+            const dobRow = document.createElement('div');
+            dobRow.className = 'dob-row';
+            const dobInp = document.createElement('input');
+            dobInp.type = 'date';
+            dobInp.value = state.patientInfo.dob || '';
+            const ageBadge = document.createElement('span');
+            ageBadge.className = 'age-badge';
+            const updateAge = () => {
+              const age = calcAge(dobInp.value);
+              ageBadge.textContent = age !== null ? 'Age: ' + age : 'Age: --';
+            };
+            updateAge();
+            dobInp.addEventListener('input', () => {
+              state.patientInfo.dob = dobInp.value;
+              saveState();
+              updateAge();
+            });
+            dobRow.appendChild(dobInp);
+            dobRow.appendChild(ageBadge);
+            dobWrap.appendChild(dobLbl);
+            dobWrap.appendChild(dobRow);
+            box.appendChild(dobWrap);
+
+            // Sex (F or M)
+            const sexWrap = document.createElement('div');
+            sexWrap.className = 'patient-field';
+            const sexLbl = document.createElement('label');
+            sexLbl.textContent = 'Sex';
+            const sexGroup = document.createElement('div');
+            sexGroup.className = 'sex-group';
+            ['F', 'M'].forEach(opt => {
+              const btn = document.createElement('button');
+              btn.type = 'button';
+              btn.className = 'sex-btn' + (state.patientInfo.sex === opt ? ' active' : '');
+              btn.textContent = opt === 'F' ? 'F (Female)' : 'M (Male)';
+              btn.addEventListener('click', () => {
+                state.patientInfo.sex = state.patientInfo.sex === opt ? '' : opt;
+                saveState();
+                Array.from(sexGroup.children).forEach(b => b.classList.remove('active'));
+                if (state.patientInfo.sex === opt) btn.classList.add('active');
+              });
+              sexGroup.appendChild(btn);
+            });
+            sexWrap.appendChild(sexLbl);
+            sexWrap.appendChild(sexGroup);
+            box.appendChild(sexWrap);
+
+            // Chief Complaint, Allergies, Meds, PMHx
+            const medFields = [
+              { key: 'chiefComplaint', label: 'Chief Complaint', placeholder: 'Primary reason for care', full: true },
+              { key: 'allergies', label: 'Allergies', placeholder: 'NKDA or list allergies', full: false },
+              { key: 'meds', label: 'Meds (Medications)', placeholder: 'Current medications / doses', full: false },
+              { key: 'pmhx', label: 'PMHx (Past Medical History)', placeholder: 'Relevant conditions, surgeries, etc.', full: true }
+            ];
+
+            medFields.forEach(f => {
+              const wrap = document.createElement('div');
+              wrap.className = 'patient-field';
+              if (f.full) wrap.style.gridColumn = '1 / -1';
+              const lbl = document.createElement('label');
+              lbl.textContent = f.label;
+              const inp = document.createElement('input');
+              inp.type = 'text';
+              inp.placeholder = f.placeholder;
+              inp.value = state.patientInfo[f.key] || '';
+              inp.addEventListener('input', () => {
+                state.patientInfo[f.key] = inp.value;
+                saveState();
+              });
+              wrap.appendChild(lbl);
+              wrap.appendChild(inp);
+              box.appendChild(wrap);
+            });
+
+            // Primary Findings Note
+            const notesWrap = document.createElement('div');
+            notesWrap.className = 'patient-field';
+            notesWrap.style.gridColumn = '1 / -1';
+            const notesLbl = document.createElement('label');
+            notesLbl.textContent = 'Primary Findings Note';
+            const notesInp = document.createElement('input');
+            notesInp.type = 'text';
+            notesInp.placeholder = 'Chief complaint / key findings';
+            notesInp.value = state.patientInfo.notes || '';
+            notesInp.addEventListener('input', () => {
+              state.patientInfo.notes = notesInp.value;
+              saveState();
+            });
+            notesWrap.appendChild(notesLbl);
+            notesWrap.appendChild(notesInp);
+            box.appendChild(notesWrap);
+
+            content.appendChild(box);
+          }
+
+          if (step.avpu) {
+            const avpuBar = document.createElement('div');
+            avpuBar.className = 'avpu-bar';
+            const lbl = document.createElement('span');
+            lbl.className = 'avpu-label';
+            lbl.textContent = 'LOC:';
+            avpuBar.appendChild(lbl);
+
+            AVPU_OPTS.forEach(opt => {
+              const btn = document.createElement('button');
+              btn.type = 'button';
+              btn.className = 'avpu-btn' + (state.primaryAvpu === opt ? ' active' : '');
+              btn.textContent = opt;
+              btn.addEventListener('click', (e) => {
+                e.stopPropagation();
+                state.primaryAvpu = state.primaryAvpu === opt ? null : opt;
+                state.transportManual = false;
+                syncTransportWithRisks();
+                saveState();
+                renderStages();
+              });
+              avpuBar.appendChild(btn);
+            });
+            content.appendChild(avpuBar);
+          }
+
+          if (step.abcde && ABCDE_CONDITIONS[step.n]) {
+            const cfg = ABCDE_CONDITIONS[step.n];
+            const bar = document.createElement('div');
+            bar.className = 'abcde-bar';
+            const cur = Array.isArray(state.abcde[step.n]) ? state.abcde[step.n] : [];
+            cfg.opts.forEach(opt => {
+              const btn = document.createElement('button');
+              btn.type = 'button';
+              const isAlert = cfg.alerts.includes(opt);
+              const isActive = cur.includes(opt);
+              btn.className = 'abcde-pill' + (isAlert ? ' alert-pill' : '') + (isActive ? ' active' : '');
+              btn.textContent = opt;
+              btn.addEventListener('click', (e) => {
+                e.stopPropagation();
+                const arr = Array.isArray(state.abcde[step.n]) ? state.abcde[step.n].slice() : [];
+                const pos = arr.indexOf(opt);
+                if (pos >= 0) arr.splice(pos, 1);
+                else arr.push(opt);
+                state.abcde[step.n] = arr;
+                state.transportManual = false;
+                syncTransportWithRisks();
+                saveState();
+                renderStages();
+              });
+              bar.appendChild(btn);
+            });
+            content.appendChild(bar);
+
+            if ([13, 14, 15].includes(step.n)) {
+              const abcHits = isAbcCompromised();
+              if (abcHits.length > 0 || state.o2Requested) {
+                const o2Box = document.createElement('div');
+                o2Box.className = 'o2-box';
+                const status = document.createElement('span');
+                status.className = 'o2-status';
+                status.textContent = abcHits.length > 0
+                  ? 'ABCs compromised (' + abcHits.join(' | ') + ') — Consider / request O2'
+                  : 'O2 requested / active';
+                const o2Btn = document.createElement('button');
+                o2Btn.type = 'button';
+                o2Btn.className = 'o2-btn' + (state.o2Requested ? ' active' : '');
+                o2Btn.textContent = state.o2Requested ? 'O2 Requested ✓' : 'Request O2';
+                o2Btn.addEventListener('click', (e) => {
+                  e.stopPropagation();
+                  state.o2Requested = !state.o2Requested;
+                  saveState();
+                  renderStages();
+                });
+                o2Box.appendChild(status);
+                o2Box.appendChild(o2Btn);
+                content.appendChild(o2Box);
+              }
+            }
+          }
+
+          if (step.timer) {
+            const helper = document.createElement('div');
+            helper.className = 'inline-helper';
+            const tBtn = document.createElement('button');
+            tBtn.type = 'button';
+            tBtn.className = 'helper-btn';
+            tBtn.textContent = step.timer === 'breathing' ? 'Start 10s Breathing Timer' : 'Start 10s Pulse Timer';
+            tBtn.addEventListener('click', (e) => {
+              e.stopPropagation();
+              start10sTimer(step.timer, tBtn);
+            });
+            helper.appendChild(tBtn);
+            content.appendChild(helper);
+          }
+
+          if (step.dcap) {
+            const bar = document.createElement('div');
+            bar.className = 'dcap-bar';
+            const lbl = document.createElement('span');
+            lbl.className = 'dcap-label';
+            lbl.textContent = 'DCAP-BLS:';
+            bar.appendChild(lbl);
+
+            const cur = Array.isArray(state.dcap[step.n]) ? state.dcap[step.n] : [];
+            DCAP_BLS_OPTS.forEach(opt => {
+              const btn = document.createElement('button');
+              btn.type = 'button';
+              const isActive = cur.includes(opt.code);
+              btn.className = 'dcap-pill' + (opt.ok ? ' ok-pill' : '') + (isActive ? ' active' : '');
+              btn.title = opt.title;
+              btn.textContent = opt.code;
+              btn.addEventListener('click', (e) => {
+                e.stopPropagation();
+                let arr = Array.isArray(state.dcap[step.n]) ? state.dcap[step.n].slice() : [];
+                if (opt.ok) {
+                  arr = arr.includes(opt.code) ? [] : [opt.code];
+                } else {
+                  arr = arr.filter(x => x !== 'No DCAP-BLS');
+                  const pos = arr.indexOf(opt.code);
+                  if (pos >= 0) arr.splice(pos, 1);
+                  else arr.push(opt.code);
+                }
+                state.dcap[step.n] = arr;
+                saveState();
+                Array.from(bar.querySelectorAll('.dcap-pill')).forEach(b => {
+                  b.classList.toggle('active', arr.includes(b.textContent));
+                });
+              });
+              bar.appendChild(btn);
+            });
+            content.appendChild(bar);
+          }
+
+          if (step.transport) {
+            const reasons = syncTransportWithRisks();
+            if (reasons.length > 0) {
+              const banner = document.createElement('div');
+              banner.className = 'load-go-banner';
+              banner.textContent = 'Auto Load & Go triggered: ' + reasons.join(' • ');
+              content.appendChild(banner);
+            }
+            const tg = document.createElement('div');
+            tg.className = 'toggle-group';
+            const loadBtn = document.createElement('button');
+            loadBtn.type = 'button';
+            loadBtn.className = 'toggle-btn' + (state.transport === 'load' ? ' active-load' : '');
+            loadBtn.textContent = 'Load & Go';
+            loadBtn.addEventListener('click', (e) => {
+              e.stopPropagation();
+              state.transportManual = true;
+              state.transport = state.transport === 'load' ? null : 'load';
+              saveState();
+              renderStages();
+            });
+
+            const stayBtn = document.createElement('button');
+            stayBtn.type = 'button';
+            stayBtn.className = 'toggle-btn' + (state.transport === 'stay' ? ' active-stay' : '');
+            stayBtn.textContent = 'Stay & Treat';
+            stayBtn.addEventListener('click', (e) => {
+              e.stopPropagation();
+              state.transportManual = true;
+              state.transport = state.transport === 'stay' ? null : 'stay';
+              saveState();
+              renderStages();
+            });
+
+            tg.appendChild(loadBtn);
+            tg.appendChild(stayBtn);
+            content.appendChild(tg);
+          }
+
+          if (step.nameInput) {
+            const box = document.createElement('div');
+            box.className = 'inline-input-box';
+            box.addEventListener('click', (e) => e.stopPropagation());
+            const inp = document.createElement('input');
+            inp.type = 'text';
+            inp.placeholder = 'Patient name (syncs with Step 25 contact info)';
+            inp.value = state.patientInfo.name || '';
+            const hint = document.createElement('div');
+            hint.className = 'inline-hint';
+            const syncHint = () => {
+              const bits = [state.patientInfo.phone, state.patientInfo.emergencyContact].filter(Boolean);
+              hint.textContent = bits.length ? 'Contact linked: ' + bits.join(' • ') : 'Auto-syncs with Step 25 patient contact details';
+            };
+            syncHint();
+            inp.addEventListener('input', () => {
+              state.patientInfo.name = inp.value;
+              saveState();
+            });
+            box.appendChild(inp);
+            box.appendChild(hint);
+            content.appendChild(box);
+          }
+
+          if (step.complaintInput) {
+            const box = document.createElement('div');
+            box.className = 'inline-input-box';
+            box.addEventListener('click', (e) => e.stopPropagation());
+            const inp = document.createElement('input');
+            inp.type = 'text';
+            inp.placeholder = 'Primary complaint & timeline (syncs with Step 25)';
+            inp.value = state.patientInfo.chiefComplaint || '';
+            inp.addEventListener('input', () => {
+              state.patientInfo.chiefComplaint = inp.value;
+              saveState();
+            });
+            box.appendChild(inp);
+            content.appendChild(box);
+          }
+
+          if (step.otherPainFlag) {
+            const box = document.createElement('div');
+            box.className = 'inline-input-box';
+            box.addEventListener('click', (e) => e.stopPropagation());
+
+            const toggleLbl = document.createElement('label');
+            toggleLbl.className = 'other-pain-toggle';
+            const cb = document.createElement('input');
+            cb.type = 'checkbox';
+            const hasSavedOtherPain = Boolean(state.patientInfo && state.patientInfo.otherPain);
+            cb.checked = Boolean(state.otherPainChecked || hasSavedOtherPain);
+            toggleLbl.appendChild(cb);
+            toggleLbl.appendChild(document.createTextNode('Hurt anywhere else?'));
+
+            const inp = document.createElement('input');
+            inp.type = 'text';
+            inp.placeholder = 'Describe other pain locations, prior episodes, or details...';
+            inp.value = state.patientInfo.otherPain || '';
+            inp.style.display = cb.checked ? 'block' : 'none';
+
+            cb.addEventListener('change', () => {
+              state.otherPainChecked = cb.checked;
+              inp.style.display = cb.checked ? 'block' : 'none';
+              if (cb.checked) inp.focus();
+              saveState();
+            });
+
+            inp.addEventListener('input', () => {
+              state.patientInfo.otherPain = inp.value;
+              saveState();
+            });
+
+            box.appendChild(toggleLbl);
+            box.appendChild(inp);
+            content.appendChild(box);
+          }
+
+          if (step.opqrst) {
+            const box = document.createElement('div');
+            box.className = 'opq-box';
+            box.addEventListener('click', (e) => e.stopPropagation());
+            const opq = Object.assign({ O: [], P: [], Q: [], R: [], S: '', T: [] }, state.opqrst || {});
+            state.opqrst = opq;
+
+            const sum = document.createElement('div');
+            sum.className = 'opq-summary';
+            const updateSum = () => {
+              const parts = [];
+              ['O', 'P', 'Q', 'R', 'T'].forEach(k => {
+                if (Array.isArray(opq[k]) && opq[k].length) parts.push(k + ': ' + opq[k].join(', '));
+              });
+              if (opq.S !== '') parts.push('S: ' + opq.S + '/10');
+              sum.textContent = parts.length ? parts.join(' | ') : 'Tap OPQRST pills to record pain evaluation';
+            };
+            updateSum();
+
+            OPQRST_CONFIG.forEach(cfg => {
+              const r = document.createElement('div');
+              r.className = 'opq-row';
+              const lbl = document.createElement('div');
+              lbl.className = 'opq-label';
+              lbl.textContent = cfg.label;
+              const pills = document.createElement('div');
+              pills.className = 'opq-pills';
+
+              cfg.opts.forEach(opt => {
+                const b = document.createElement('button');
+                b.type = 'button';
+                const active = cfg.single ? (opq[cfg.key] === opt) : (Array.isArray(opq[cfg.key]) && opq[cfg.key].includes(opt));
+                b.className = 'opq-pill' + (active ? ' active' : '');
+                b.textContent = opt;
+                b.addEventListener('click', () => {
+                  if (cfg.single) {
+                    opq[cfg.key] = opq[cfg.key] === opt ? '' : opt;
+                    Array.from(pills.children).forEach(el => el.classList.remove('active'));
+                    if (opq[cfg.key] === opt) b.classList.add('active');
+                  } else {
+                    const arr = Array.isArray(opq[cfg.key]) ? opq[cfg.key] : [];
+                    const idx = arr.indexOf(opt);
+                    if (idx >= 0) arr.splice(idx, 1);
+                    else arr.push(opt);
+                    opq[cfg.key] = arr;
+                    b.classList.toggle('active');
+                  }
+                  state.opqrst = opq;
+                  saveState();
+                  updateSum();
+                });
+                pills.appendChild(b);
+              });
+
+              r.appendChild(lbl);
+              r.appendChild(pills);
+              box.appendChild(r);
+            });
+
+            box.appendChild(sum);
+            content.appendChild(box);
+          }
+
+          row.appendChild(check);
+          row.appendChild(content);
+          row.addEventListener('click', () => {
+            state.checked[step.n] = !state.checked[step.n];
+            saveState();
+            row.classList.toggle('done', !!state.checked[step.n]);
+            check.innerHTML = state.checked[step.n] ? '&#10003;' : '';
+            updateProgress();
+          });
+
+          card.appendChild(row);
+        });
+
+        if (group.vitalsLog) {
+          card.appendChild(renderVitalsLog());
+        }
+      });
+
+      root.appendChild(card);
+    });
+  }
+
+  updateArrivalUI();
+  syncTransportWithRisks();
+  renderStages();
+  updateProgress();
+  applyZoom();
+})();
+</script>
+</body>
+</html>
