@@ -208,6 +208,11 @@
     color: var(--muted);
     font-variant-numeric: tabular-nums;
   }
+  .arrival-gps a {
+    color: var(--blue);
+    text-decoration: underline;
+    font-weight: 700;
+  }
   .arrival-elapsed {
     font-size: 13px;
     font-weight: 600;
@@ -975,7 +980,7 @@
 
 <script>
 (function() {
-  const STORAGE_KEY = 'csp_fa_f01_2026v2_pocket_v16';
+  const STORAGE_KEY = 'csp_fa_f01_2026v2_pocket_v17';
 
   const ABCDE_CONDITIONS = {
     13: { label: 'Airway:', opts: ['Patent/Clear', 'Partial Obstruction', 'Complete Obstruction', 'Secretions/Blood', 'Adjunct Needed'], alerts: ['Partial Obstruction', 'Complete Obstruction', 'Secretions/Blood'] },
@@ -1272,6 +1277,11 @@
     document.getElementById('progressPill').textContent = count + ' / 46';
   }
 
+  function getMapsUrl(loc) {
+    if (!loc || loc.error || loc.lat === undefined || loc.lon === undefined) return '';
+    return 'https://www.google.com/maps?q=' + encodeURIComponent(Number(loc.lat).toFixed(6) + ',' + Number(loc.lon).toFixed(6));
+  }
+
   function formatGpsText(loc) {
     if (!loc) return 'GPS: Not captured';
     if (loc.error) return 'GPS: ' + loc.error;
@@ -1293,7 +1303,17 @@
       disp.textContent = 'Not stamped';
       elap.textContent = '';
     }
-    if (gps) gps.textContent = formatGpsText(state.incidentLocation);
+    if (gps) {
+      const mapsUrl = getMapsUrl(state.incidentLocation);
+      if (mapsUrl) {
+        const lat = Number(state.incidentLocation.lat).toFixed(5);
+        const lon = Number(state.incidentLocation.lon).toFixed(5);
+        const acc = state.incidentLocation.acc ? ' (±' + Math.round(state.incidentLocation.acc) + 'm)' : '';
+        gps.innerHTML = 'GPS: <a href="' + mapsUrl + '" target="_blank" rel="noopener noreferrer">' + lat + ', ' + lon + ' (Open in Maps)</a>' + acc;
+      } else {
+        gps.textContent = formatGpsText(state.incidentLocation);
+      }
+    }
   }
 
   function captureGpsLocation() {
@@ -1382,6 +1402,10 @@
     lines.push('Generated: ' + new Date().toLocaleString());
     lines.push('Scene Arrival Time: ' + (state.arrivalStr || 'Not stamped'));
     lines.push('Incident GPS Location: ' + formatGpsText(state.incidentLocation));
+    const exportMapsUrl = getMapsUrl(state.incidentLocation);
+    if (exportMapsUrl) {
+      lines.push('Google Maps Pin: ' + exportMapsUrl);
+    }
     lines.push('');
 
     lines.push('--- PATIENT & CONTACT DETAILS ---');
